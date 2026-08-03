@@ -15,7 +15,8 @@ type FinTrackClient struct {
 	httpClient *http.Client
 }
 
-func NovoFinTrackClient(baseURL string) *FinTrackClient {
+// NewFinTrackClient cria um novo cliente para se comunicar com a API FinTrack.
+func NewFinTrackClient(baseURL string) *FinTrackClient {
 	return &FinTrackClient{
 		baseURL: strings.TrimRight(baseURL, "/"),
 		httpClient: &http.Client{
@@ -24,6 +25,7 @@ func NovoFinTrackClient(baseURL string) *FinTrackClient {
 	}
 }
 
+// CriarDespesa envia uma requisição para a API FinTrack para criar uma nova despesa.
 func (c *FinTrackClient) CriarDespesa(
 	despesa CriarDespesaAPIRequest,
 ) (*DespesaResponse, error) {

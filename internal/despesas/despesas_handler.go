@@ -11,12 +11,14 @@ type Handler struct {
 	service *Service
 }
 
-func NovoHandler(service *Service) *Handler {
+// NewHandler cria um novo Handler para lidar com requisições HTTP relacionadas a despesas.
+func NewHandler(service *Service) *Handler {
 	return &Handler{
 		service: service,
 	}
 }
 
+// CriarDespesa lida com a criação de uma nova despesa.
 func (h *Handler) CriarDespesa(c *fiber.Ctx) error {
 	var request CriarDespesaRequest
 

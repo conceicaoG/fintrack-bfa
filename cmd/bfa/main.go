@@ -9,6 +9,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// main é o ponto de entrada do aplicativo FinTrack BFA.
 func main() {
 	if err := godotenv.Load(); err != nil {
 		log.Println("Arquivo .env não encontrado, usando variáveis do ambiente")
@@ -24,9 +25,9 @@ func main() {
 		port = "3001"
 	}
 
-	client := despesas.NovoFinTrackClient(fintrackAPIURL)
-	service := despesas.NovoService(client)
-	handler := despesas.NovoHandler(service)
+	client := despesas.NewFinTrackClient(fintrackAPIURL)
+	service := despesas.NewService(client)
+	handler := despesas.NewHandler(service)
 
 	app := fiber.New()
 
