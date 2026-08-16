@@ -15,7 +15,6 @@ type FinTrackClient struct {
 	httpClient *http.Client
 }
 
-// NewFinTrackClient cria um novo cliente para se comunicar com a API FinTrack.
 func NewFinTrackClient(baseURL string) *FinTrackClient {
 	return &FinTrackClient{
 		baseURL: strings.TrimRight(baseURL, "/"),
@@ -25,14 +24,14 @@ func NewFinTrackClient(baseURL string) *FinTrackClient {
 	}
 }
 
-// CriarDespesa envia uma requisição para a API FinTrack para criar uma nova despesa.
 func (c *FinTrackClient) CriarDespesa(
-	despesa CriarDespesaAPIRequest,
+	request CriarDespesaAPIRequest,
 ) (*DespesaResponse, error) {
-	body, err := json.Marshal(despesa)
+
+	body, err := json.Marshal(request)
 	if err != nil {
 		return nil, fmt.Errorf(
-			"erro ao converter despesa para JSON: %w",
+			"erro ao converter request para JSON: %w",
 			err,
 		)
 	}
@@ -46,7 +45,7 @@ func (c *FinTrackClient) CriarDespesa(
 	)
 	if err != nil {
 		return nil, fmt.Errorf(
-			"erro ao criar requisicao para API FinTrack: %w",
+			"erro ao criar requisição para API FinTrack: %w",
 			err,
 		)
 	}
@@ -72,6 +71,7 @@ func (c *FinTrackClient) CriarDespesa(
 
 	if resp.StatusCode < http.StatusOK ||
 		resp.StatusCode >= http.StatusMultipleChoices {
+
 		return nil, fmt.Errorf(
 			"API FinTrack retornou status %d: %s",
 			resp.StatusCode,
@@ -81,7 +81,10 @@ func (c *FinTrackClient) CriarDespesa(
 
 	var resposta DespesaResponse
 
-	if err := json.Unmarshal(respostaBody, &resposta); err != nil {
+	if err := json.Unmarshal(
+		respostaBody,
+		&resposta,
+	); err != nil {
 		return nil, fmt.Errorf(
 			"erro ao converter resposta da API FinTrack: %w",
 			err,

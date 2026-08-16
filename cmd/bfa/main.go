@@ -25,11 +25,28 @@ func main() {
 		port = "3001"
 	}
 
+	// ==========================
+	// Dependências
+	// ==========================
+
+	log.Println("[BFA] Criando client da FinTrack API...")
 	client := despesas.NewFinTrackClient(fintrackAPIURL)
+
+	log.Println("[BFA] Criando service...")
 	service := despesas.NewService(client)
+
+	log.Println("[BFA] Criando handler...")
 	handler := despesas.NewHandler(service)
 
+	// ==========================
+	// Fiber
+	// ==========================
+
 	app := fiber.New()
+
+	// ==========================
+	// Health
+	// ==========================
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
@@ -38,9 +55,16 @@ func main() {
 		})
 	})
 
+	// ==========================
+	// Despesas
+	// ==========================
+
 	app.Post("/despesas", handler.CriarDespesa)
 
-	log.Printf("FinTrack BFA iniciado na porta %s", port)
+	log.Printf(
+		"[BFA] FinTrack BFA iniciado na porta %s",
+		port,
+	)
 
 	if err := app.Listen(":" + port); err != nil {
 		log.Fatal("Erro ao iniciar BFA:", err)

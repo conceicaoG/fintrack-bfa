@@ -11,19 +11,17 @@ type Handler struct {
 	service *Service
 }
 
-// NewHandler cria um novo Handler para lidar com requisições HTTP relacionadas a despesas.
 func NewHandler(service *Service) *Handler {
 	return &Handler{
 		service: service,
 	}
 }
 
-// CriarDespesa lida com a criação de uma nova despesa.
 func (h *Handler) CriarDespesa(c *fiber.Ctx) error {
 	var request CriarDespesaRequest
 
 	if err := c.BodyParser(&request); err != nil {
-		log.Println("Erro ao interpretar body:", err)
+		log.Println("[BFA] Erro ao interpretar body:", err)
 
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"erro": "body inválido",
@@ -31,18 +29,20 @@ func (h *Handler) CriarDespesa(c *fiber.Ctx) error {
 	}
 
 	log.Printf(
-		"Recebendo despesa: descrição=%s categoria=%s valor=%.2f",
-		request.Descricao,
-		request.Categoria,
-		request.Valor,
+		"[BFA] Recebendo despesa | telegramUserId=%d | descricao=%s | categoria=%s | valor=%.2f",
+		request.Usuario.TelegramUserID,
+		request.Despesa.Descricao,
+		request.Despesa.Categoria,
+		request.Despesa.Valor,
 	)
 
 	despesaCriada, err := h.service.CriarDespesa(request)
 	if err != nil {
-		log.Println("Erro ao criar despesa:", err)
+		log.Println("[BFA] Erro ao criar despesa:", err)
 
 		switch {
-		case errors.Is(err, ErrDescricaoObrigatoria),
+		case errors.Is(err, ErrUsuarioObrigatorio),
+			errors.Is(err, ErrDescricaoObrigatoria),
 			errors.Is(err, ErrCategoriaObrigatoria),
 			errors.Is(err, ErrValorInvalido):
 
