@@ -3,6 +3,7 @@ package despesas
 import (
 	"errors"
 	"log"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -58,4 +59,60 @@ func (h *Handler) CriarDespesa(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(despesaCriada)
+}
+
+func (h *Handler) BuscarResumoMensal(c *fiber.Ctx) error {
+	telegramUserID, err := strconv.ParseInt(
+		c.Query("telegramUserId"),
+		10,
+		64,
+	)
+	if err != nil || telegramUserID <= 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"erro": "telegramUserId inválido",
+		})
+	}
+
+	mes, err := strconv.Atoi(c.Query("mes"))
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"erro": "mês inválido",
+		})
+	}
+
+	ano, err := strconv.Atoi(c.Query("ano"))
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"erro": "ano inválido",
+		})
+	}
+
+	resumo, err := h.service.BuscarResumoMensal(
+		telegramUserID,
+		mes,
+		ano,
+	)
+	if err != nil {
+		switch {
+		case errors.Is(err, ErrTelegramUserIDInvalido),
+			errors.Is(err, ErrMesInvalido),
+			errors.Is(err, ErrAnoInvalido):
+
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"erro": err.Error(),
+			})
+
+		default:
+			log.Printf(
+				"[BFA] Erro ao buscar resumo mensal: %v",
+				err,
+			)
+
+			return c.Status(fiber.StatusBadGateway).JSON(fiber.Map{
+				"erro": "erro ao consultar resumo na API FinTrack",
+			})
+		}
+	}
+
+	return c.Status(fiber.StatusOK).JSON(resumo)
 }

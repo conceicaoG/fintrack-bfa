@@ -36,3 +36,10 @@ type DespesaResponse struct {
 	DataDespesa string  `json:"dataDespesa"`
 	UsuarioID   int64   `json:"usuarioId"`
 }
+
+type ResumoMensalResponse struct {
+	Mes      int               `json:"mes"`
+	Ano      int               `json:"ano"`
+	Total    float64           `json:"total"`
+	Despesas []DespesaResponse `json:"despesas"`
+}

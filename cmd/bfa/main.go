@@ -60,6 +60,7 @@ func main() {
 	// ==========================
 
 	app.Post("/despesas", handler.CriarDespesa)
+	app.Get("/despesas/resumo", handler.BuscarResumoMensal)
 
 	log.Printf(
 		"[BFA] FinTrack BFA iniciado na porta %s",

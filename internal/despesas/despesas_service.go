@@ -7,10 +7,13 @@ import (
 )
 
 var (
-	ErrUsuarioObrigatorio   = errors.New("usuário obrigatório")
-	ErrDescricaoObrigatoria = errors.New("descrição obrigatória")
-	ErrCategoriaObrigatoria = errors.New("categoria obrigatória")
-	ErrValorInvalido        = errors.New("valor deve ser maior que zero")
+	ErrUsuarioObrigatorio     = errors.New("usuário obrigatório")
+	ErrDescricaoObrigatoria   = errors.New("descrição obrigatória")
+	ErrCategoriaObrigatoria   = errors.New("categoria obrigatória")
+	ErrValorInvalido          = errors.New("valor deve ser maior que zero")
+	ErrTelegramUserIDInvalido = errors.New("telegramUserId inválido")
+	ErrMesInvalido            = errors.New("mês inválido")
+	ErrAnoInvalido            = errors.New("ano inválido")
 )
 
 type Service struct {
@@ -71,4 +74,29 @@ func (s *Service) CriarDespesa(
 	}
 
 	return s.client.CriarDespesa(apiRequest)
+}
+
+func (s *Service) BuscarResumoMensal(
+	telegramUserID int64,
+	mes int,
+	ano int,
+) (*ResumoMensalResponse, error) {
+
+	if telegramUserID <= 0 {
+		return nil, ErrTelegramUserIDInvalido
+	}
+
+	if mes < 1 || mes > 12 {
+		return nil, ErrMesInvalido
+	}
+
+	if ano <= 0 {
+		return nil, ErrAnoInvalido
+	}
+
+	return s.client.BuscarResumoMensal(
+		telegramUserID,
+		mes,
+		ano,
+	)
 }
